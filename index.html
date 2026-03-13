@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PM Coach">
+<meta name="theme-color" content="#0a0a14">
+<title>PM Coach — AI Mastery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a14;
+  --bg2: #10101e;
+  --bg3: #16162a;
+  --card: #1a1a30;
+  --card2: #1e1e36;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --accent: #6c63ff;
+  --accent2: #8b85ff;
+  --teal: #2dd4a4;
+  --teal2: #4eefc0;
+  --amber: #f5a623;
+  --coral: #ff6b6b;
+  --pink: #e879b0;
+  --text: #f0f0f8;
+  --text2: #9898b8;
+  --text3: #5a5a7a;
+  --safe-top: env(safe-area-inset-top, 44px);
+  --safe-bot: env(safe-area-inset-bottom, 34px);
+  --font: 'Sora', sans-serif;
+  --serif: 'Playfair Display', serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; background: var(--bg); overflow: hidden; }
+body { font-family: var(--font); color: var(--text); overscroll-behavior: none; }
+
+/* ── LAYOUT ── */
+#app { display: flex; flex-direction: column; height: 100%; height: 100dvh; }
+#screen-wrap { flex: 1; overflow: hidden; position: relative; }
+.screen { display: none; flex-direction: column; height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-bottom: 20px; }
+.screen.active { display: flex; }
+.scroll-area { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+
+/* ── NAV ── */
+#nav {
+  display: flex; justify-content: space-around; align-items: center;
+  background: rgba(10,10,20,0.95); backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border);
+  padding-bottom: var(--safe-bot); padding-top: 10px; padding-left: 0; padding-right: 0;
+  flex-shrink: 0; z-index: 100;
+}
+.nav-btn { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px 16px; border: none; background: none; color: var(--text3); font-family: var(--font); font-size: 10px; font-weight: 500; letter-spacing: 0.04em; cursor: pointer; transition: color 0.2s; min-width: 60px; }
+.nav-btn svg { width: 22px; height: 22px; transition: transform 0.2s; }
+.nav-btn.active { color: var(--accent2); }
+.nav-btn.active svg { transform: scale(1.1); }
+.nav-btn.active .nav-icon-fill { fill: var(--accent2); }
+
+/* ── HEADER ── */
+.screen-header {
+  padding: calc(var(--safe-top) + 16px) 20px 16px;
+  flex-shrink: 0;
+}
+.screen-eyebrow { font-size: 10px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text3); margin-bottom: 4px; }
+.screen-title { font-family: var(--serif); font-size: 26px; color: var(--text); font-weight: 700; line-height: 1.2; }
+.screen-title em { font-style: italic; color: var(--accent2); }
+
+/* ── CARDS ── */
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin: 0 16px 12px; }
+.card-accent-teal { border-left: 3px solid var(--teal); }
+.card-accent-purple { border-left: 3px solid var(--accent); }
+.card-accent-amber { border-left: 3px solid var(--amber); }
+.card-accent-coral { border-left: 3px solid var(--coral); }
+.card-label { font-size: 10px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 8px; }
+.card-label.teal { color: var(--teal); }
+.card-label.purple { color: var(--accent2); }
+.card-label.amber { color: var(--amber); }
+.card-label.coral { color: var(--coral); }
+.card-title { font-size: 15px; font-weight: 600; color: var(--text); line-height: 1.35; margin-bottom: 6px; }
+.card-body { font-size: 13px; color: var(--text2); line-height: 1.6; }
+.tag { display: inline-block; font-size: 10px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; padding: 3px 8px; border-radius: 20px; margin-right: 5px; margin-bottom: 5px; }
+.tag-purple { background: rgba(108,99,255,0.15); color: var(--accent2); }
+.tag-teal { background: rgba(45,212,164,0.12); color: var(--teal); }
+.tag-amber { background: rgba(245,166,35,0.12); color: var(--amber); }
+.tag-coral { background: rgba(255,107,107,0.12); color: var(--coral); }
+
+/* ── BUTTONS ── */
+.btn { display: flex; align-items: center; justify-content: center; gap: 8px; border: none; border-radius: 12px; font-family: var(--font); font-weight: 600; cursor: pointer; transition: all 0.15s; active: scale(0.97); }
+.btn:active { transform: scale(0.97); }
+.btn-primary { background: var(--accent); color: white; padding: 14px 20px; font-size: 14px; width: 100%; }
+.btn-secondary { background: var(--card2); color: var(--text); padding: 12px 18px; font-size: 13px; border: 1px solid var(--border2); }
+.btn-teal { background: rgba(45,212,164,0.15); color: var(--teal); padding: 10px 16px; font-size: 12px; font-weight: 600; border: 1px solid rgba(45,212,164,0.2); }
+.btn-ghost { background: none; color: var(--text2); padding: 10px 16px; font-size: 13px; border: 1px solid var(--border); }
+
+/* ══════════════════════════════════
+   SCREEN 1 — HOME / TODAY
+══════════════════════════════════ */
+#hero-card {
+  margin: 0 16px 16px;
+  background: var(--card);
+  border-radius: 20px;
+  border: 1px solid var(--border2);
+  overflow: hidden;
+  position: relative;
+}
+.hero-inner { padding: 20px; }
+.hero-date { font-size: 11px; color: var(--text3); font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 10px; }
+.hero-tip-label { font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--teal); margin-bottom: 8px; }
+.hero-tip { font-family: var(--serif); font-size: 17px; color: var(--text); line-height: 1.5; font-weight: 700; margin-bottom: 14px; }
+.hero-tip em { font-style: italic; color: var(--teal2); }
+.hero-detail { font-size: 13px; color: var(--text2); line-height: 1.6; margin-bottom: 16px; }
+.hero-bar { display: flex; gap: 8px; }
+.streak-badge {
+  background: rgba(245,166,35,0.12); border: 1px solid rgba(245,166,35,0.2);
+  border-radius: 10px; padding: 10px 14px; flex: 1; text-align: center;
+}
+.streak-num { font-size: 22px; font-weight: 700; color: var(--amber); font-family: var(--serif); }
+.streak-lbl { font-size: 10px; color: var(--text3); font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; }
+.xp-badge {
+  background: rgba(108,99,255,0.1); border: 1px solid rgba(108,99,255,0.2);
+  border-radius: 10px; padding: 10px 14px; flex: 1; text-align: center;
+}
+.xp-num { font-size: 22px; font-weight: 700; color: var(--accent2); font-family: var(--serif); }
+.xp-lbl { font-size: 10px; color: var(--text3); font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; }
+
+.today-section-label { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text3); margin: 4px 20px 10px; }
+.today-exercise-card {
+  margin: 0 16px 12px;
+  background: linear-gradient(135deg, rgba(108,99,255,0.1) 0%, rgba(45,212,164,0.06) 100%);
+  border: 1px solid rgba(108,99,255,0.2);
+  border-radius: 16px; padding: 18px;
+}
+.exercise-chip { display: inline-flex; align-items: center; gap: 5px; background: rgba(108,99,255,0.15); color: var(--accent2); font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; padding: 4px 10px; border-radius: 20px; margin-bottom: 10px; }
+.exercise-title { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 6px; line-height: 1.35; }
+.exercise-body { font-size: 12px; color: var(--text2); line-height: 1.6; margin-bottom: 14px; }
+.exercise-time { font-size: 11px; color: var(--text3); display: flex; align-items: center; gap: 5px; margin-bottom: 14px; }
+.complete-btn {
+  width: 100%; padding: 13px; border-radius: 12px; border: none; font-family: var(--font);
+  font-size: 13px; font-weight: 700; letter-spacing: 0.04em; cursor: pointer; transition: all 0.2s;
+}
+.complete-btn.pending { background: var(--accent); color: white; }
+.complete-btn.done { background: rgba(45,212,164,0.15); color: var(--teal); border: 1px solid rgba(45,212,164,0.3); }
+.quick-links { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 16px 12px; }
+.quick-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px; cursor: pointer; transition: all 0.15s; display: flex; flex-direction: column; gap: 6px;
+}
+.quick-card:active { transform: scale(0.97); background: var(--card2); }
+.quick-icon { font-size: 22px; line-height: 1; }
+.quick-label { font-size: 12px; font-weight: 600; color: var(--text); }
+.quick-sub { font-size: 11px; color: var(--text3); }
+.progress-section { margin: 4px 16px 12px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; }
+.prog-label { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text3); margin-bottom: 10px; }
+.prog-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.prog-name { font-size: 12px; color: var(--text2); width: 100px; flex-shrink: 0; }
+.prog-bar-wrap { flex: 1; height: 5px; background: rgba(255,255,255,0.06); border-radius: 3px; overflow: hidden; }
+.prog-fill { height: 100%; border-radius: 3px; transition: width 0.6s ease; }
+.prog-pct { font-size: 11px; font-weight: 600; width: 28px; text-align: right; }
+
+/* ══════════════════════════════════
+   SCREEN 2 — LESSONS
+══════════════════════════════════ */
+.week-tabs { display: flex; gap: 6px; padding: 0 16px 14px; overflow-x: auto; scrollbar-width: none; flex-shrink: 0; }
+.week-tabs::-webkit-scrollbar { display: none; }
+.week-tab { flex-shrink: 0; padding: 7px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; border: 1px solid var(--border); background: none; color: var(--text3); font-family: var(--font); cursor: pointer; transition: all 0.15s; }
+.week-tab.active { background: var(--accent); color: white; border-color: var(--accent); }
+.lesson-card {
+  margin: 0 16px 10px; background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+  padding: 16px; display: flex; align-items: flex-start; gap: 12px; cursor: pointer; transition: all 0.15s;
+}
+.lesson-card:active { transform: scale(0.98); }
+.lesson-day-badge {
+  flex-shrink: 0; width: 40px; height: 40px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700; font-family: var(--serif);
+}
+.day-done { background: rgba(45,212,164,0.15); color: var(--teal); }
+.day-today { background: var(--accent); color: white; }
+.day-future { background: rgba(255,255,255,0.05); color: var(--text3); }
+.lesson-meta { flex: 1; }
+.lesson-title { font-size: 14px; font-weight: 600; color: var(--text); line-height: 1.3; margin-bottom: 4px; }
+.lesson-sub { font-size: 12px; color: var(--text3); }
+.lesson-check { font-size: 16px; }
+
+/* ══════════════════════════════════
+   SCREEN 3 — PROMPT LIBRARY
+══════════════════════════════════ */
+.search-wrap { padding: 0 16px 12px; flex-shrink: 0; }
+.search-input {
+  width: 100%; background: var(--card); border: 1px solid var(--border2); border-radius: 12px;
+  padding: 12px 16px; font-family: var(--font); font-size: 14px; color: var(--text);
+  outline: none; -webkit-appearance: none;
+}
+.search-input::placeholder { color: var(--text3); }
+.search-input:focus { border-color: var(--accent); }
+.cat-chips { display: flex; gap: 7px; padding: 0 16px 14px; overflow-x: auto; scrollbar-width: none; flex-shrink: 0; }
+.cat-chips::-webkit-scrollbar { display: none; }
+.cat-chip { flex-shrink: 0; padding: 6px 13px; border-radius: 20px; font-size: 11px; font-weight: 600; border: 1px solid var(--border); background: none; color: var(--text3); font-family: var(--font); cursor: pointer; transition: all 0.15s; letter-spacing: 0.04em; }
+.cat-chip.on { background: var(--accent); color: white; border-color: var(--accent); }
+.prompt-item {
+  margin: 0 16px 8px; background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px; cursor: pointer; transition: all 0.15s;
+}
+.prompt-item:active { background: var(--card2); }
+.prompt-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+.prompt-title { font-size: 13px; font-weight: 600; color: var(--text); line-height: 1.3; flex: 1; }
+.copy-icon { flex-shrink: 0; width: 32px; height: 32px; border-radius: 8px; background: rgba(108,99,255,0.12); display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+.copy-icon:active { background: rgba(45,212,164,0.15); transform: scale(0.9); }
+.copy-icon svg { width: 15px; height: 15px; }
+.prompt-preview { font-size: 11px; color: var(--text3); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.prompt-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.copied-toast {
+  position: fixed; bottom: calc(var(--safe-bot) + 80px); left: 50%; transform: translateX(-50%) translateY(20px);
+  background: var(--teal); color: #0a1f18; padding: 10px 20px; border-radius: 20px;
+  font-size: 13px; font-weight: 700; opacity: 0; pointer-events: none; z-index: 999; transition: all 0.3s;
+}
+.copied-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ══════════════════════════════════
+   SCREEN 4 — PRACTICE (AI)
+══════════════════════════════════ */
+.practice-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 16px 16px; }
+.practice-mode-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+  padding: 16px; cursor: pointer; transition: all 0.15s; display: flex; flex-direction: column; gap: 8px;
+}
+.practice-mode-card:active { transform: scale(0.97); }
+.pm-icon { font-size: 26px; line-height: 1; }
+.pm-title { font-size: 13px; font-weight: 600; color: var(--text); }
+.pm-sub { font-size: 11px; color: var(--text3); line-height: 1.4; }
+#chat-area { display: none; flex-direction: column; height: 100%; }
+#chat-area.active { display: flex; }
+.chat-header { display: flex; align-items: center; gap: 12px; padding: 16px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+.chat-back { background: none; border: none; color: var(--text2); font-size: 20px; cursor: pointer; padding: 4px; line-height: 1; }
+.chat-header-title { font-size: 15px; font-weight: 600; color: var(--text); }
+.chat-header-sub { font-size: 11px; color: var(--text3); }
+.chat-messages { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.msg { max-width: 85%; padding: 12px 14px; border-radius: 16px; font-size: 13px; line-height: 1.6; animation: msgIn 0.2s ease; }
+@keyframes msgIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.msg.user { background: var(--accent); color: white; border-radius: 16px 16px 4px 16px; align-self: flex-end; }
+.msg.ai { background: var(--card2); color: var(--text); border: 1px solid var(--border); border-radius: 16px 16px 16px 4px; align-self: flex-start; }
+.msg.ai strong { color: var(--teal); }
+.typing { display: flex; gap: 5px; align-items: center; padding: 14px; background: var(--card2); border: 1px solid var(--border); border-radius: 16px 16px 16px 4px; align-self: flex-start; }
+.typing span { width: 7px; height: 7px; border-radius: 50%; background: var(--text3); animation: bounce 1.2s infinite; }
+.typing span:nth-child(2) { animation-delay: 0.2s; }
+.typing span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes bounce { 0%, 80%, 100% { transform: translateY(0); } 40% { transform: translateY(-6px); } }
+.chat-input-wrap { padding: 12px 16px; padding-bottom: calc(12px + var(--safe-bot) - 10px); border-top: 1px solid var(--border); display: flex; gap: 8px; flex-shrink: 0; background: var(--bg); }
+.chat-input { flex: 1; background: var(--card); border: 1px solid var(--border2); border-radius: 22px; padding: 11px 16px; font-family: var(--font); font-size: 14px; color: var(--text); outline: none; resize: none; max-height: 100px; -webkit-appearance: none; }
+.chat-input::placeholder { color: var(--text3); }
+.chat-input:focus { border-color: var(--accent); }
+.chat-send { width: 42px; height: 42px; border-radius: 50%; background: var(--accent); border: none; color: white; font-size: 18px; cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; transition: all 0.15s; }
+.chat-send:active { transform: scale(0.93); background: var(--accent2); }
+.chat-send:disabled { opacity: 0.4; }
+.practice-select-area { padding: 0 16px; }
+#practice-selector { display: flex; flex-direction: column; gap: 4px; }
+
+/* ══════════════════════════════════
+   SCREEN 5 — PROGRESS
+══════════════════════════════════ */
+.stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 16px 16px; }
+.stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; text-align: center; }
+.stat-val { font-family: var(--serif); font-size: 36px; font-weight: 700; line-height: 1; margin-bottom: 4px; }
+.stat-label { font-size: 11px; color: var(--text3); font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; }
+.skill-bars { margin: 0 16px 16px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; }
+.skill-row { margin-bottom: 14px; }
+.skill-row:last-child { margin-bottom: 0; }
+.skill-top { display: flex; justify-content: space-between; margin-bottom: 5px; }
+.skill-name { font-size: 13px; color: var(--text); font-weight: 500; }
+.skill-pct { font-size: 12px; font-weight: 600; }
+.skill-bar { height: 5px; background: rgba(255,255,255,0.06); border-radius: 3px; overflow: hidden; }
+.skill-fill { height: 100%; border-radius: 3px; transition: width 1s ease; }
+.badge-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 0 16px 16px; }
+.badge { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px 8px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.badge.earned { border-color: rgba(245,166,35,0.3); background: rgba(245,166,35,0.06); }
+.badge-icon { font-size: 24px; line-height: 1; }
+.badge-name { font-size: 10px; color: var(--text3); font-weight: 500; text-align: center; line-height: 1.3; }
+.badge.earned .badge-name { color: var(--amber); }
+.section-divider { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text3); margin: 4px 20px 10px; }
+
+/* ── SHIMMER LOADING ── */
+.shimmer { background: linear-gradient(90deg, var(--card) 25%, var(--card2) 50%, var(--card) 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; border-radius: 8px; }
+@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="screen-wrap">
+
+    <!-- ═══════ SCREEN: HOME ═══════ -->
+    <div class="screen active" id="screen-home">
+      <div class="screen-header">
+        <div class="screen-eyebrow">Good morning ✦</div>
+        <div class="screen-title">Your PM <em>Coach</em></div>
+      </div>
+      <div class="scroll-area">
+        <!-- Hero Today Card -->
+        <div id="hero-card">
+          <div class="hero-inner">
+            <div class="hero-date" id="hero-date">Loading...</div>
+            <div class="hero-tip-label">Tip of the day</div>
+            <div class="hero-tip" id="hero-tip">Loading today's insight...</div>
+            <div class="hero-detail" id="hero-detail"></div>
+            <div class="hero-bar">
+              <div class="streak-badge">
+                <div class="streak-num" id="streak-num">0</div>
+                <div class="streak-lbl">Day streak</div>
+              </div>
+              <div class="xp-badge">
+                <div class="xp-num" id="xp-num">0</div>
+                <div class="xp-lbl">Points</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Today's Exercise -->
+        <div class="today-section-label">Today's exercise</div>
+        <div class="today-exercise-card" id="today-exercise">
+          <div class="exercise-chip">
+            <span id="ex-tag">AI Workflow</span>
+          </div>
+          <div class="exercise-title" id="ex-title">Loading...</div>
+          <div class="exercise-body" id="ex-body"></div>
+          <div class="exercise-time" id="ex-time">⏱ 20 min</div>
+          <button class="complete-btn pending" id="complete-btn" onclick="markComplete()">
+            Mark complete → +15 pts
+          </button>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="today-section-label">Quick actions</div>
+        <div class="quick-links">
+          <div class="quick-card" onclick="goTo('screen-practice')">
+            <div class="quick-icon">🎯</div>
+            <div class="quick-label">Practice interview</div>
+            <div class="quick-sub">AI feedback</div>
+          </div>
+          <div class="quick-card" onclick="goTo('screen-prompts')">
+            <div class="quick-icon">⚡</div>
+            <div class="quick-label">Prompt library</div>
+            <div class="quick-sub">42 prompts</div>
+          </div>
+          <div class="quick-card" onclick="goTo('screen-lessons')">
+            <div class="quick-icon">📅</div>
+            <div class="quick-label">30-day sprint</div>
+            <div class="quick-sub" id="sprint-progress-label">Day 1 of 30</div>
+          </div>
+          <div class="quick-card" onclick="goTo('screen-progress')">
+            <div class="quick-icon">📈</div>
+            <div class="quick-label">My progress</div>
+            <div class="quick-sub">Skills & badges</div>
+          </div>
+        </div>
+
+        <!-- Skill Progress -->
+        <div class="today-section-label">Skill progress</div>
+        <div class="progress-section">
+          <div class="prog-label">This week</div>
+          <div class="prog-row">
+            <div class="prog-name">AI fluency</div>
+            <div class="prog-bar-wrap"><div class="prog-fill" id="ph-ai" style="background:var(--accent2);width:0%"></div></div>
+            <div class="prog-pct" id="ph-ai-pct" style="color:var(--accent2)">0%</div>
+          </div>
+          <div class="prog-row">
+            <div class="prog-name">Mobile UX</div>
+            <div class="prog-bar-wrap"><div class="prog-fill" id="ph-ux" style="background:var(--teal);width:0%"></div></div>
+            <div class="prog-pct" id="ph-ux-pct" style="color:var(--teal)">0%</div>
+          </div>
+          <div class="prog-row">
+            <div class="prog-name">Strategy</div>
+            <div class="prog-bar-wrap"><div class="prog-fill" id="ph-strat" style="background:var(--amber);width:0%"></div></div>
+            <div class="prog-pct" id="ph-strat-pct" style="color:var(--amber)">0%</div>
+          </div>
+          <div class="prog-row">
+            <div class="prog-name">Interview</div>
+            <div class="prog-bar-wrap"><div class="prog-fill" id="ph-int" style="background:var(--coral);width:0%"></div></div>
+            <div class="prog-pct" id="ph-int-pct" style="color:var(--coral)">0%</div>
+          </div>
+        </div>
+        <div style="height:20px"></div>
+      </div>
+    </div>
+
+    <!-- ═══════ SCREEN: LESSONS ═══════ -->
+    <div class="screen" id="screen-lessons">
+      <div class="screen-header">
+        <div class="screen-eyebrow">30-day sprint</div>
+        <div class="screen-title">Your <em>lessons</em></div>
+      </div>
+      <div class="week-tabs" id="week-tabs">
+        <button class="week-tab active" onclick="showWeek(1,this)">Week 1</button>
+        <button class="week-tab" onclick="showWeek(2,this)">Week 2</button>
+        <button class="week-tab" onclick="showWeek(3,this)">Week 3</button>
+        <button class="week-tab" onclick="showWeek(4,this)">Week 4</button>
+      </div>
+      <div class="scroll-area" id="lesson-list"></div>
+    </div>
+
+    <!-- ═══════ SCREEN: PROMPTS ═══════ -->
+    <div class="screen" id="screen-prompts">
+      <div class="screen-header">
+        <div class="screen-eyebrow">Copy & use instantly</div>
+        <div class="screen-title">Prompt <em>library</em></div>
+      </div>
+      <div class="search-wrap">
+        <input class="search-input" type="search" placeholder="Search prompts..." id="search-input" oninput="filterPrompts()" autocomplete="off" autocorrect="off" spellcheck="false">
+      </div>
+      <div class="cat-chips" id="cat-chips">
+        <button class="cat-chip on" onclick="setCat('all',this)">All</button>
+        <button class="cat-chip" onclick="setCat('discovery',this)">Discovery</button>
+        <button class="cat-chip" onclick="setCat('funnel',this)">Funnel</button>
+        <button class="cat-chip" onclick="setCat('strategy',this)">Strategy</button>
+        <button class="cat-chip" onclick="setCat('spec',this)">Specs</button>
+        <button class="cat-chip" onclick="setCat('data',this)">Data</button>
+        <button class="cat-chip" onclick="setCat('stakeholder',this)">Stakeholder</button>
+      </div>
+      <div class="scroll-area" id="prompt-list"></div>
+    </div>
+
+    <!-- ═══════ SCREEN: PRACTICE ═══════ -->
+    <div class="screen" id="screen-practice">
+      <div id="practice-selector">
+        <div class="screen-header">
+          <div class="screen-eyebrow">AI-powered</div>
+          <div class="screen-title">Interview <em>practice</em></div>
+        </div>
+        <div class="practice-select-area">
+          <div class="card card-accent-purple" style="margin-bottom:10px">
+            <div class="card-label purple">How it works</div>
+            <div class="card-body">Choose a mode below. Claude will act as your interviewer, ask questions, then give you specific feedback on structure, senior-signal language, and what you missed.</div>
+          </div>
+          <div class="practice-modes">
+            <div class="practice-mode-card" onclick="startPractice('product')">
+              <div class="pm-icon">📱</div>
+              <div class="pm-title">Product design</div>
+              <div class="pm-sub">Design a feature for a mobile app</div>
+            </div>
+            <div class="practice-mode-card" onclick="startPractice('metrics')">
+              <div class="pm-icon">📊</div>
+              <div class="pm-title">Metrics</div>
+              <div class="pm-sub">Diagnose a metric change</div>
+            </div>
+            <div class="practice-mode-card" onclick="startPractice('behavioral')">
+              <div class="pm-icon">🧠</div>
+              <div class="pm-title">Behavioral</div>
+              <div class="pm-sub">STAR-format stories</div>
+            </div>
+            <div class="practice-mode-card" onclick="startPractice('strategy')">
+              <div class="pm-icon">🗺️</div>
+              <div class="pm-title">Strategy</div>
+              <div class="pm-sub">Roadmap & tradeoffs</div>
+            </div>
+            <div class="practice-mode-card" onclick="startPractice('ai')">
+              <div class="pm-icon">🤖</div>
+              <div class="pm-title">AI in PM</div>
+              <div class="pm-sub">"How do you use AI?"</div>
+            </div>
+            <div class="practice-mode-card" onclick="startPractice('carfax')">
+              <div class="pm-icon">🚗</div>
+              <div class="pm-title">Carfax specific</div>
+              <div class="pm-sub">Mobile lead gen deep-dive</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Chat Area -->
+      <div id="chat-area">
+        <div class="chat-header">
+          <button class="chat-back" onclick="endChat()">←</button>
+          <div>
+            <div class="chat-header-title" id="chat-title">Product Design</div>
+            <div class="chat-header-sub">Senior PM Interview · AI Interviewer</div>
+          </div>
+        </div>
+        <div class="chat-messages" id="chat-messages"></div>
+        <div class="chat-input-wrap">
+          <textarea class="chat-input" id="chat-input" placeholder="Type your answer..." rows="1" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+          <button class="chat-send" id="send-btn" onclick="sendMessage()">↑</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════ SCREEN: PROGRESS ═══════ -->
+    <div class="screen" id="screen-progress">
+      <div class="screen-header">
+        <div class="screen-eyebrow">Your journey</div>
+        <div class="screen-title">My <em>progress</em></div>
+      </div>
+      <div class="scroll-area">
+        <div class="stat-grid">
+          <div class="stat-card">
+            <div class="stat-val" style="color:var(--amber)" id="prog-streak">0</div>
+            <div class="stat-label">Day streak</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val" style="color:var(--accent2)" id="prog-xp">0</div>
+            <div class="stat-label">Total points</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val" style="color:var(--teal)" id="prog-days">0</div>
+            <div class="stat-label">Days done</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val" style="color:var(--coral)" id="prog-practice">0</div>
+            <div class="stat-label">Practice sessions</div>
+          </div>
+        </div>
+        <div class="section-divider">Skill breakdown</div>
+        <div class="skill-bars">
+          <div class="skill-row">
+            <div class="skill-top"><span class="skill-name">AI fluency</span><span class="skill-pct" style="color:var(--accent2)" id="sk-ai-pct">0%</span></div>
+            <div class="skill-bar"><div class="skill-fill" id="sk-ai" style="background:var(--accent2);width:0%"></div></div>
+          </div>
+          <div class="skill-row">
+            <div class="skill-top"><span class="skill-name">Mobile UX</span><span class="skill-pct" style="color:var(--teal)" id="sk-ux-pct">0%</span></div>
+            <div class="skill-bar"><div class="skill-fill" id="sk-ux" style="background:var(--teal);width:0%"></div></div>
+          </div>
+          <div class="skill-row">
+            <div class="skill-top"><span class="skill-name">Strategy</span><span class="skill-pct" style="color:var(--amber)" id="sk-strat-pct">0%</span></div>
+            <div class="skill-bar"><div class="skill-fill" id="sk-strat" style="background:var(--amber);width:0%"></div></div>
+          </div>
+          <div class="skill-row">
+            <div class="skill-top"><span class="skill-name">Data & metrics</span><span class="skill-pct" style="color:var(--coral)" id="sk-data-pct">0%</span></div>
+            <div class="skill-bar"><div class="skill-fill" id="sk-data" style="background:var(--coral);width:0%"></div></div>
+          </div>
+          <div class="skill-row">
+            <div class="skill-top"><span class="skill-name">Interview craft</span><span class="skill-pct" style="color:var(--pink)" id="sk-int-pct">0%</span></div>
+            <div class="skill-bar"><div class="skill-fill" id="sk-int" style="background:var(--pink);width:0%"></div></div>
+          </div>
+        </div>
+        <div class="section-divider">Badges</div>
+        <div class="badge-grid" id="badge-grid"></div>
+        <div style="height:20px"></div>
+      </div>
+    </div>
+
+  </div><!-- end screen-wrap -->
+
+  <!-- ═══════ BOTTOM NAV ═══════ -->
+  <nav id="nav">
+    <button class="nav-btn active" onclick="goTo('screen-home')" id="nav-home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Today
+    </button>
+    <button class="nav-btn" onclick="goTo('screen-lessons')" id="nav-lessons">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Lessons
+    </button>
+    <button class="nav-btn" onclick="goTo('screen-prompts')" id="nav-prompts">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      Prompts
+    </button>
+    <button class="nav-btn" onclick="goTo('screen-practice')" id="nav-practice">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+      Practice
+    </button>
+    <button class="nav-btn" onclick="goTo('screen-progress')" id="nav-progress">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      Progress
+    </button>
+  </nav>
+</div>
+
+<!-- TOAST -->
+<div class="copied-toast" id="toast">Copied to clipboard!</div>
+
+<script>
+// ═══════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════
+const S = {
+  get: (k, d) => { try { const v = localStorage.getItem('pm_'+k); return v ? JSON.parse(v) : d; } catch(e) { return d; } },
+  set: (k, v) => { try { localStorage.setItem('pm_'+k, JSON.stringify(v)); } catch(e) {} }
+};
+
+let state = {
+  streak: S.get('streak', 0),
+  xp: S.get('xp', 0),
+  daysDone: S.get('daysDone', []),
+  practiceSessions: S.get('practiceSessions', 0),
+  skills: S.get('skills', { ai:0, ux:0, strategy:0, data:0, interview:0 }),
+  lastVisit: S.get('lastVisit', null),
+  todayDone: S.get('todayDone', false),
+  currentDay: S.get('currentDay', 1)
+};
+
+function saveState() {
+  S.set('streak', state.streak);
+  S.set('xp', state.xp);
+  S.set('daysDone', state.daysDone);
+  S.set('practiceSessions', state.practiceSessions);
+  S.set('skills', state.skills);
+  S.set('lastVisit', state.lastVisit);
+  S.set('todayDone', state.todayDone);
+  S.set('currentDay', state.currentDay);
+}
+
+// ═══════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════
+const TIPS = [
+  { tip: "Before designing, diagnose.", detail: "The top PM mistake: jumping to solutions before understanding the root cause. Always spend at least 60 seconds reframing the problem before suggesting a single feature.", tag: "Mindset" },
+  { tip: "Your north star should be a sentence, not a number.", detail: "A real north star describes the user transformation: 'From overwhelmed car buyer to confident decision-maker.' The metric follows from that — it doesn't replace it.", tag: "Strategy" },
+  { tip: "Ask AI to be your harshest critic first.", detail: "Before sharing any PRD or strategy doc, paste it into Claude with: 'You are a skeptical VP. What assumptions haven't I validated?' The feedback will change what you share.", tag: "AI Workflow" },
+  { tip: "Lead gen conversion lives in the trust gap.", detail: "Users don't abandon forms because they're lazy. They abandon because you asked for commitment before earning it. Map what trust signals are missing at the exact moment you're asking for info.", tag: "Mobile UX" },
+  { tip: "Name both the primary metric AND the guardrail metric.", detail: "Every experiment needs two numbers: what you're trying to move, and what must not move negatively. Shipping without a guardrail is how you optimize yourself into a business problem.", tag: "Metrics" },
+  { tip: "The best interview answers start with a question.", detail: "When given a product design question, open with: 'Before I design anything, can I frame the problem?' Then define user, JTBD, success metric, and constraint. Senior signal in 60 seconds.", tag: "Interview" },
+  { tip: "AI-simulated interviews sharpen your real questions.", detail: "Before your next user research session, run 3 interviews with Claude playing a specific persona. You'll discover which questions get evasive vs. genuine answers before spending time with real users.", tag: "AI Workflow" },
+  { tip: "Hesitation time is a better UX metric than drop-off rate.", detail: "Drop-off tells you where users leave. Hesitation time — measured per form field — tells you where they're confused or scared. Instrument this for your next mobile form redesign.", tag: "Mobile UX" },
+  { tip: "Strategy documents should have no feature language.", detail: "If your strategy doc mentions buttons, screens, or flows, you've slipped from strategy to spec. A strategy doc answers: what outcome, for whom, by when, and why us.", tag: "Strategy" },
+  { tip: "Pre-mortems change how you scope.", detail: "Write 'It's 6 months from now and this failed. What happened?' before you start any initiative. The failure modes you surface will change your scope and your communication plan.", tag: "Strategy" },
+  { tip: "RICE scores are a first pass, not a verdict.", detail: "Use AI to pre-score your backlog, then calibrate with your own judgment. The value isn't the scores — it's seeing where your intuition differs from a cold scoring and asking why.", tag: "Prioritization" },
+  { tip: "The anti-persona is your scoping superpower.", detail: "Before roadmap planning, write who you are explicitly NOT building for. Two anti-personas with clear rationale will kill more bad feature requests in one meeting than any framework.", tag: "Strategy" },
+  { tip: "Influence is information design, not persuasion.", detail: "The best PMs don't persuade stakeholders in meetings. They structure information so that the right decision is obvious before anyone sits down. Pre-solve objections in the doc.", tag: "Influence" },
+  { tip: "JTBD maps reveal where intent actually shifts.", detail: "For Carfax: users shift from 'researching' to 'ready to contact' at a specific moment — usually after they've checked the history report. Map that inflection point. That's where your CTA belongs.", tag: "Mobile UX" },
+  { tip: "AI feature specs need six extra questions.", detail: "Every AI feature spec must answer: fallback for low-confidence outputs, human review layer, quality measurement beyond engagement, user disclosure, data privacy implication, and user recovery when wrong.", tag: "AI Workflow" }
+];
+
+const DAYS = [
+  // Week 1
+  { day:1, week:1, title:"Audit your PM workflow", tag:"AI Setup", time:"20 min", body:"List every recurring task that takes 30+ min/week. Identify which 3 could be AI-assisted. This is your sprint target list.", skill:"ai" },
+  { day:2, week:1, title:"Set up Claude, Perplexity & ChatGPT", tag:"AI Setup", time:"25 min", body:"Create accounts and run your first PM coaching prompt in Claude: 'What are my top 3 blind spots as a mobile PM working on lead gen?'", skill:"ai" },
+  { day:3, week:1, title:"AI competitive teardown", tag:"Research", time:"30 min", body:"Use Perplexity to compare Carfax, CarGurus, and AutoTrader mobile UX. List 5 friction points each hasn't solved.", skill:"strategy" },
+  { day:4, week:1, title:"Reverse-engineer one app you hate", tag:"UX Craft", time:"30 min", body:"Pick any app with poor UX. Write a 1-page teardown. Paste into Claude and ask for a critique of your critique.", skill:"ux" },
+  { day:5, week:1, title:"PRD pressure-test exercise", tag:"AI Craft", time:"25 min", body:"Take any existing spec you've written. Paste into Claude with: 'You are a skeptical VP. List every unvalidated assumption and minimized risk.'", skill:"ai" },
+  { day:6, week:1, title:"AI simulated user interview", tag:"Research", time:"30 min", body:"Prompt Claude: 'You are a 34-year-old car buyer. I'll run a discovery interview. Stay in character and give realistic answers.' Run it.", skill:"ux" },
+  { day:7, week:1, title:"Write your PM AI lens", tag:"Synthesis", time:"25 min", body:"Write a 200-word perspective on AI in PM work. What surprised you this week? Paste into Claude for editing. Save to your decision log.", skill:"ai" },
+  // Week 2
+  { day:8, week:2, title:"Build a reusable research brief template", tag:"Research", time:"30 min", body:"Create a Claude prompt template for competitive research briefs: company, product, target user, top UX failures, monetization model.", skill:"strategy" },
+  { day:9, week:2, title:"App Store review mining", tag:"Research", time:"30 min", body:"Copy 20 recent Carfax App Store reviews. Paste into Claude: 'Cluster by theme. Rank by frequency. Identify top 2 fixable UX problems.'", skill:"ux" },
+  { day:10, week:2, title:"JTBD mapping with AI", tag:"Research", time:"35 min", body:"Prompt Claude to map the jobs-to-be-done for a Carfax user from awareness to lead submission. Include emotional and functional jobs at each stage.", skill:"strategy" },
+  { day:11, week:2, title:"Usability test script — AI draft", tag:"UX Craft", time:"30 min", body:"Prompt: 'Write a 10-question mobile usability test script for a car search lead gen flow. Focus on behavioral observation, not opinions.' Edit the output.", skill:"ux" },
+  { day:12, week:2, title:"Funnel drop-off hypothesis generation", tag:"Data", time:"30 min", body:"For each step in your lead gen funnel, ask Claude: 'A user dropped off here. List 5 possible causes ranked by likelihood.' Compare to your data.", skill:"data" },
+  { day:13, week:2, title:"Build your prompt library", tag:"AI Craft", time:"25 min", body:"Collect your 10 best prompts from weeks 1-2. Create a Notion page titled 'PM AI Prompt Library.' Tag each by use case.", skill:"ai" },
+  { day:14, week:2, title:"Discovery synthesis memo", tag:"Synthesis", time:"30 min", body:"Write a 1-page insight memo from your Week 2 exercises. What's the most important thing you learned about your users? Use Claude to polish it.", skill:"strategy" },
+  // Week 3
+  { day:15, week:3, title:"North star metric decomposition", tag:"Strategy", time:"40 min", body:"Name your north star. Ask Claude to decompose it into an input metric tree (3 levels deep). Identify one experiment per leaf node.", skill:"strategy" },
+  { day:16, week:3, title:"Opportunity Solution Tree", tag:"Strategy", time:"40 min", body:"Read the Teresa Torres OST framework (15 min). Map one outcome to 3 opportunities and 2 solutions each. Ask Claude to find gaps in your logic.", skill:"strategy" },
+  { day:17, week:3, title:"Negative persona exercise", tag:"Strategy", time:"30 min", body:"Write a 'who we are NOT building for' doc. Define 2 anti-personas for Carfax. Prompt Claude to push back on your reasoning.", skill:"strategy" },
+  { day:18, week:3, title:"Pre-mortem on a current initiative", tag:"Strategy", time:"35 min", body:"Pick a live project. Write: 'It's 6 months from now and this failed. What happened?' Ask Claude to add 3 more failure modes. Map each to a mitigation.", skill:"strategy" },
+  { day:19, week:3, title:"AI-assisted RICE scoring", tag:"Prioritization", time:"30 min", body:"List 8 backlog items with one-sentence context each. Paste into Claude with your quarterly goal. Ask for RICE pre-scoring with reasoning.", skill:"data" },
+  { day:20, week:3, title:"Hook model audit of Carfax app", tag:"UX Craft", time:"35 min", body:"Map the Carfax app to the Hook Model: trigger → action → variable reward → investment. Identify the weakest link. Write 2 design recommendations.", skill:"ux" },
+  { day:21, week:3, title:"Write a 1-page strategy brief", tag:"Strategy", time:"40 min", body:"Pick one product area. Write problem, user, metric, approach, risks. Prompt Claude: 'Rewrite this at the level of a principal PM at Airbnb. What's missing?'", skill:"strategy" },
+  // Week 4
+  { day:22, week:4, title:"Build your story bank", tag:"Interview", time:"45 min", body:"Write 5 STAR-format stories from your Carfax work. Ask Claude to score each on structure, impact quantification, and senior PM signal. Save the rewrites.", skill:"interview" },
+  { day:23, week:4, title:"Product design mock interview", tag:"Interview", time:"40 min", body:"Use the Practice tab to run a product design mock interview. Get feedback on structure and senior-signal language.", skill:"interview" },
+  { day:24, week:4, title:"Metrics interview prep", tag:"Interview", time:"35 min", body:"Use the Practice tab for a metrics interview. Practice answering using your real Carfax data.", skill:"data" },
+  { day:25, week:4, title:"Craft your AI power answer", tag:"Interview", time:"30 min", body:"Write a 90-second answer to 'How are you using AI in your PM role?' Name specific tools, workflows, outcomes. Ask Claude to make it more credible.", skill:"interview" },
+  { day:26, week:4, title:"Executive presentation polish", tag:"Communication", time:"35 min", body:"Take any existing deck or doc. Ask Claude: 'Rewrite as a 3-slide exec brief: Slide 1 user impact, Slide 2 business impact, Slide 3 ask.'", skill:"interview" },
+  { day:27, week:4, title:"Target company research", tag:"Interview", time:"40 min", body:"Pick 2 companies you'd interview at. Ask Claude to generate a 1-page PM interview brief: recent launches, likely PM challenges, 3 smart questions.", skill:"interview" },
+  { day:28, week:4, title:"Full mock interview loop", tag:"Interview", time:"45 min", body:"Use the Practice tab to run a full 45-min Senior PM loop: behavioral, product design, metrics, and strategy questions with AI feedback.", skill:"interview" },
+  { day:29, week:4, title:"Assemble your PM portfolio", tag:"Synthesis", time:"45 min", body:"Compile all outputs from the past 28 days into a single doc: teardowns, strategy briefs, JTBD maps, story bank, decision log. Format with Claude.", skill:"interview" },
+  { day:30, week:4, title:"Write your 90-day next chapter plan", tag:"Synthesis", time:"35 min", body:"Prompt Claude: 'A Senior PM just completed an AI learning sprint. What should their next 90 days focus on to reach principal PM level?' Then customize it.", skill:"strategy" }
+];
+
+const PROMPTS = [
+  { id:1, cat:"discovery", title:"AI-simulated buyer interview", when:"Before writing your real discussion guide", tags:["Research","Mobile"], text:"You are a [35-year-old first-time car buyer / repeat buyer comparing 3 vehicles / buyer with a specific budget] using a mobile app to research used cars. I'm going to run a 15-minute discovery interview. Stay in character — give realistic, sometimes evasive answers. Don't volunteer information I haven't asked for." },
+  { id:2, cat:"discovery", title:"App Store review clustering", when:"Monthly on competitor + own app reviews", tags:["Research","AI"], text:"I'm going to paste [N] App Store reviews for [app name]. Do the following: 1) Cluster into themes. 2) Rank by frequency. 3) For each theme, identify whether it's a UX failure, feature gap, trust issue, or performance problem. 4) Flag the top 2 themes fixable in a single sprint. Here are the reviews: [paste reviews]" },
+  { id:3, cat:"discovery", title:"JTBD map for mobile lead gen", when:"When writing a new discovery plan", tags:["Strategy","JTBD"], text:"Map the complete jobs-to-be-done for a [car buyer / home buyer / insurance seeker] using a mobile app from first awareness through lead submission. For each stage, show: the functional job, the emotional job, the social job, the anxieties that could cause drop-off, and what a mobile UX must do to earn continued engagement." },
+  { id:4, cat:"discovery", title:"Discussion guide critique", when:"Before every user research session", tags:["Research","The Mom Test"], text:"Here is my user interview discussion guide: [paste guide]. Review it using The Mom Test framework. Flag any questions that: (a) ask about opinions rather than past behavior, (b) could be answered with a polite lie, (c) lead the witness toward my hypothesis. Rewrite the flagged questions." },
+  { id:5, cat:"discovery", title:"Negative persona builder", when:"In roadmap planning to sharpen focus", tags:["Strategy","Anti-persona"], text:"I'm building a mobile lead gen app for [primary user description]. Help me define 2 anti-personas — users we are explicitly NOT building for. For each, describe their goals, why our product would technically serve them, and exactly why including their needs in our roadmap would dilute focus and hurt our primary user." },
+  { id:6, cat:"discovery", title:"Competitive teardown brief", when:"Weekly for competitive intelligence", tags:["Research","Competitive"], text:"Analyze the mobile UX of [competitor app] for a user trying to submit a lead inquiry. Cover: (1) Where the experience earns trust vs. creates friction, (2) Top 3 UX problems they haven't solved, (3) One thing they do better than most, (4) The single biggest opportunity they're leaving on the table. Be specific — name actual UI patterns." },
+  { id:7, cat:"discovery", title:"Opportunity Solution Tree", when:"At the start of any new initiative", tags:["Strategy","OST"], text:"My desired product outcome is: [e.g., increase qualified lead submissions 20% in 6 months]. Help me build an Opportunity Solution Tree. Generate 4-6 opportunity nodes, then 2 solution directions per opportunity. Flag the highest-uncertainty pairs and suggest one assumption test per pair." },
+  { id:8, cat:"funnel", title:"Drop-off hypothesis generator", when:"When a funnel step shows unexpected decline", tags:["Analytics","Conversion"], text:"Users are dropping off at [specific funnel step] in our mobile lead gen flow. The drop-off rate is [X%], up from [Y%] over [timeframe]. The step requires users to [describe what happens]. Generate 8 ranked hypotheses for why this is happening. For each, name the data source I could check to confirm or rule it out within 48 hours." },
+  { id:9, cat:"funnel", title:"Lead form field audit", when:"Before any lead form redesign", tags:["UX","Forms"], text:"Here are the fields in our mobile lead submission form: [list all fields]. For each field, assess: (1) Is this essential before first contact, or can it be collected after?, (2) What is the perceived privacy cost to the user?, (3) Does asking this at this moment build or erode trust? Recommend which fields to keep, defer, or eliminate." },
+  { id:10, cat:"funnel", title:"Hook model audit", when:"For retention analysis and engagement redesign", tags:["UX","Retention"], text:"Map our mobile app's [feature / core flow] to Nir Eyal's Hook Model: (1) Internal trigger, (2) External trigger, (3) Action, (4) Variable reward, (5) Investment. Identify the weakest link and suggest 2 design improvements per link." },
+  { id:11, cat:"funnel", title:"Trust gap identifier", when:"When conversion is low despite strong traffic", tags:["Conversion","UX"], text:"Our mobile app has strong traffic to [page/screen] but a low conversion rate of [X%] to lead submission. The user must [describe action required]. List every trust signal absent at this moment in the flow — things a user needs to see, read, or feel before they'll commit to sharing information. Rank by likely impact on conversion." },
+  { id:12, cat:"funnel", title:"A/B test design validator", when:"Before submitting any experiment brief", tags:["Testing","Analytics"], text:"Here is my proposed A/B test: Hypothesis: [hypothesis]. Control: [current state]. Variant: [change]. Primary metric: [metric]. Sample size: [N]. Duration: [days]. Review this design for: (1) confounds I haven't controlled for, (2) adequacy at 95% confidence for a [X%] minimum detectable effect, (3) guardrail metrics I haven't named, (4) segment interactions that could mask the real result." },
+  { id:13, cat:"funnel", title:"Mobile thumb-zone friction audit", when:"When reviewing any new mobile design", tags:["UX","Mobile"], text:"I'm going to describe a mobile screen layout for [feature]: [describe the UI elements and their approximate positions]. Using mobile UX principles — thumb-zone ergonomics, one-thumb reachability, gesture hierarchy, and tap target sizing — identify every friction point. For each, suggest a layout adjustment and explain the ergonomic rationale." },
+  { id:14, cat:"funnel", title:"Intent scoring signal map", when:"When designing AI-powered lead qualification", tags:["AI","Lead Gen"], text:"I want to build an intent scoring model for our mobile app. A high-intent user is likely to submit a qualified lead within this session. Generate a ranked list of in-session behavioral signals that correlate with high purchase intent for a mobile [automotive / vertical] user. Suggest weighting and threshold combinations. Include a cold-start fallback for new users." },
+  { id:15, cat:"strategy", title:"North star metric decomposition", when:"At start of each planning cycle", tags:["Strategy","Metrics"], text:"My north star metric is [metric]. Decompose it into an input metric tree, 3 levels deep. For each leaf-node metric, (1) name the team that most influences it, (2) suggest one experiment that could move it within 6 weeks, (3) identify one leading indicator I could monitor weekly to detect movement before the metric itself moves." },
+  { id:16, cat:"strategy", title:"Pre-mortem with risk ranking", when:"Before any major launch or initiative kickoff", tags:["Strategy","Risk"], text:"It is 6 months from now. Our initiative — [describe initiative] — has failed completely. Write the postmortem. Generate the 6 most likely failure modes, each with: (1) probability, (2) severity, (3) earliest warning signal we should have caught, (4) one mitigation to build into the plan now. Add 2 failure modes I probably haven't considered." },
+  { id:17, cat:"strategy", title:"RICE pre-scoring assistant", when:"2 days before backlog refinement", tags:["Prioritization","RICE"], text:"Here is our product backlog with brief context for each item: [paste items]. Our primary goal this quarter is [goal]. Pre-score each item on RICE (Reach, Impact, Confidence, Effort). Show your assumptions. Flag any item where confidence score is below 60% and explain what would need to be true to raise it." },
+  { id:18, cat:"strategy", title:"Strategy brief upgrader", when:"Before any strategy doc goes to VP+", tags:["Strategy","Communication"], text:"Here is my product strategy brief: [paste brief]. Rewrite it at the level of a principal PM at a top-tier tech company. Specifically: (1) Sharpen the problem statement to eliminate solution language, (2) Replace feature language with outcome language, (3) Make success metrics more specific and time-bound, (4) Add any strategic risk the brief currently ignores. Show what you changed and why." },
+  { id:19, cat:"strategy", title:"Build vs buy vs wait for AI", when:"When evaluating any AI capability decision", tags:["AI","Strategy"], text:"We are considering adding AI-powered [capability] to our mobile app. Help me work through the build/buy/wait decision: (1) Differentiation — does our unique data make a custom model meaningfully better?, (2) Speed to value — what does 6 months of engineering cost vs. 2 weeks of API integration?, (3) Strategic risk — what happens if we wait 12 months while the capability improves for free?" },
+  { id:20, cat:"strategy", title:"Competitive moat identifier", when:"Quarterly for strategic positioning review", tags:["Strategy","Competitive"], text:"Our mobile app is [app description]. Our top 3 competitors are [names]. Analyze through the lens of 5 moat types: data network effects, switching costs, brand trust, unique data assets, and distribution advantage. For each, rate our current strength, name the single product decision that would most strengthen it, and identify which competitor is closest to closing the gap." },
+  { id:21, cat:"spec", title:"PRD pressure-test — skeptical VP", when:"Before every PRD review", tags:["PRD","Specs"], text:"You are a skeptical VP of Product who has seen many poorly-validated specs. Here is my PRD: [paste PRD]. List: (1) Every assumption I haven't validated, ranked by how likely it is to be wrong, (2) Every risk I've minimized, (3) Every section that would make an experienced engineering lead push back, (4) The single most important question this PRD fails to answer. Don't soften the feedback." },
+  { id:22, cat:"spec", title:"Edge case excavator", when:"Before handing any spec to engineering", tags:["Specs","Edge Cases"], text:"Here is my feature spec for [feature]: [paste spec]. Generate an exhaustive list of edge cases and error states I haven't addressed. Organize by: (1) network/connectivity failures, (2) permission and auth states, (3) empty states and first-use, (4) partial form completion on app close, (5) concurrent user actions, (6) accessibility scenarios. For each, note the expected behavior I should define." },
+  { id:23, cat:"spec", title:"AI feature spec reviewer", when:"Whenever speccing any AI-powered feature", tags:["AI","Specs"], text:"Here is my spec for an AI-powered feature: [paste spec]. Review it for AI product gaps: (1) How will the model handle low-confidence outputs — is there a fallback?, (2) What is the human review layer for edge cases?, (3) How will we measure output quality beyond engagement metrics?, (4) Is there user disclosure where required?, (5) What data is the model using and is there a privacy implication?, (6) What happens when the model is wrong and how does a user recover?" },
+  { id:24, cat:"spec", title:"Success metric framework builder", when:"Before writing the metrics section of any PRD", tags:["Metrics","Specs"], text:"I am writing a PRD for [feature]. The user goal is [goal] and the business goal is [goal]. Define a complete metrics framework: (1) Primary metric, (2) Secondary metrics, (3) Guardrail metrics, (4) Counter-metrics (ways we could hit the primary metric while actually harming users), (5) Leading indicators." },
+  { id:25, cat:"spec", title:"Usability test script generator", when:"Before every moderated usability session", tags:["Research","UX"], text:"Write a mobile usability test script for [feature/flow]. Include: 2 task-based scenarios (real-world tasks, not 'click here'), 5 observation prompts to use while the user is working (not questions), 4 debrief questions focused on behavior not opinions, and a warm-up sequence. The session should be completable in 30 minutes." },
+  { id:26, cat:"data", title:"A/B test alternative explainer", when:"After every A/B test reads out", tags:["Analytics","Testing"], text:"Our A/B test result: [describe result — metric, lift, confidence, sample size, duration]. The obvious interpretation is [your hypothesis]. Generate 4 alternative explanations for this result that do NOT involve my hypothesis being correct. For each, name the data I would need to check to confirm or rule it out. Tell me which alternative is most likely the real explanation." },
+  { id:27, cat:"data", title:"Metric decline diagnostic", when:"When any key metric declines unexpectedly", tags:["Analytics","Metrics"], text:"Our [metric] declined from [X] to [Y] over [timeframe]. Recent changes that could explain this: [any known changes]. Walk me through a systematic diagnostic process: what to rule out first, what data to pull in what order, and the top 5 root causes ranked by probability. For each root cause, name the exact data slice that would confirm it." },
+  { id:28, cat:"data", title:"DAU flat + revenue growing analysis", when:"When headline metrics tell contradictory stories", tags:["Analytics","Growth"], text:"Our mobile app shows flat DAU but growing revenue over the past [timeframe]. Additional context: [any segment, cohort, or channel data you have]. Help me determine whether this is a healthy efficiency signal or an early warning sign of engagement decay. Walk me through: what to segment first, what the dangerous vs. healthy scenario looks like, and the 3 most important data questions to answer in 48 hours." },
+  { id:29, cat:"data", title:"Lead quality score framework", when:"When partner feedback suggests quality issues", tags:["Lead Gen","Analytics"], text:"Our lead gen app is optimizing for volume, but downstream partners report inconsistent quality. Help me design a lead quality score. Define: (1) What signals available at submission time correlate with a lead being acted on, (2) How to weight behavioral signals vs. form data signals, (3) How to communicate quality tiers to partners, (4) How to A/B test quality vs. volume tradeoffs without burning partner relationships." },
+  { id:30, cat:"data", title:"Seasonality and external factor screener", when:"Before attributing any metric change to a product decision", tags:["Analytics","Context"], text:"Our [metric] changed significantly during [timeframe]. Before attributing this to our [recent release/campaign/change], help me identify every external factor that could explain it: (1) Industry-level seasonality for [automotive/real estate/insurance] during this period, (2) Macroeconomic signals that influence buyer intent in our category, (3) Competitor actions that could have redirected demand, (4) Platform changes that could affect acquisition or engagement." },
+  { id:31, cat:"stakeholder", title:"Executive summary rewriter", when:"Before any doc or deck goes to VP+", tags:["Communication","Exec"], text:"Rewrite my document as a 3-section executive summary for a VP audience: Section 1 (user impact — 2 sentences max), Section 2 (business impact with a specific number — 1 sentence), Section 3 (the ask and what happens if approved vs. not — 3 sentences). Lead with the most important thing, not the background. Here is the original: [paste document]" },
+  { id:32, cat:"stakeholder", title:"Objection pre-solver", when:"Before any high-stakes alignment meeting", tags:["Influence","Communication"], text:"I am presenting [proposal/initiative] to [stakeholder]. Their priorities are [describe their known concerns]. Generate the 5 most likely objections they will raise, ordered by likelihood. For each: (1) the underlying concern driving the objection, (2) a direct response that addresses the underlying concern not just the surface objection, (3) the data or evidence I should have ready." },
+  { id:33, cat:"stakeholder", title:"Influence without authority playbook", when:"When you need to move a cross-functional team", tags:["Influence","Leadership"], text:"I need to influence [team/person] to [desired action/decision]. I have no direct authority over them. Their primary incentives are [describe their OKRs]. The reason they are not currently moving is [describe the blocker]. Design a 3-step influence strategy: (1) Reframe the ask in terms of their priorities, (2) Reduce their perceived risk of agreeing, (3) Create a path where saying yes is easier than saying no. Include specific language." },
+  { id:34, cat:"stakeholder", title:"Sprint review narrative writer", when:"Before every sprint or monthly business review", tags:["Communication","Exec"], text:"Here is what we shipped this sprint: [list items with metrics]. Write a sprint review narrative that: (1) Opens with a metric outcome not a feature list, (2) Connects each shipped item to user or business impact, (3) Names one thing we learned that changes our next priority, (4) Closes with what we're betting on next and why. Tone: confident and specific." },
+  { id:35, cat:"stakeholder", title:"Partner feedback response", when:"When dealers or B2B partners raise lead quality concerns", tags:["Lead Gen","Communication"], text:"A key partner — [dealer/agent/broker] — has raised this concern about our leads: [describe the feedback]. Write a response that: (1) Acknowledges the specific concern without over-promising a fix, (2) Explains what we're investigating and the timeline, (3) Proposes one short-term mitigation we can offer now, (4) Sets up a feedback loop so their signal continues to inform our roadmap. Tone: accountable, not defensive." }
+];
+
+const PRACTICE_MODES = {
+  product: { title:"Product Design", sys:"You are a senior PM interviewer at a top tech company conducting a rigorous Senior Product Manager interview. Ask ONE product design question related to mobile apps or lead generation (pick a challenging, specific one — not generic). After the candidate answers, give detailed, critical feedback on: structure, what they missed, what senior-signal language they used or missed, and how to improve. Start by asking your question only — don't explain what you're doing." },
+  metrics: { title:"Metrics", sys:"You are a senior PM interviewer. Ask ONE challenging metrics question — either 'diagnose this metric decline' or 'what does this A/B test result mean?' scenario. Make it specific, not generic. After the candidate answers, give detailed feedback on: analytical rigor, guardrail metric awareness, alternative explanations they missed, and senior PM signal. Start with your question only." },
+  behavioral: { title:"Behavioral", sys:"You are a senior PM interviewer. Ask ONE behavioral question that tests judgment under pressure, influencing without authority, or killing a project you believed in. After the candidate answers using STAR format, give feedback on: specificity, impact quantification, senior signal language, and what would make this answer more memorable. Start with your question only." },
+  strategy: { title:"Strategy", sys:"You are a senior PM interviewer. Ask ONE hard strategy question — roadmap tradeoffs, build vs buy, or defending a difficult prioritization decision. Make it specific to mobile or lead gen context. After the candidate answers, give feedback on: strategic depth, business impact framing, and what principal PM-level thinking looks like on this question. Start with your question only." },
+  ai: { title:"AI in PM", sys:"You are a senior PM interviewer. Ask variations of 'How are you using AI in your current PM role?' Push back on generic answers. Probe for specific workflows, tools, outcomes, and limitations. After the full exchange, give feedback on: credibility, specificity, genuine vs. performative AI fluency, and what a stronger answer looks like. Start by asking your question." },
+  carfax: { title:"Carfax Deep Dive", sys:"You are a senior PM interviewer who knows the Carfax mobile app well. Ask ONE challenging question specific to automotive mobile lead generation — could be about the car buying funnel, lead quality vs. volume tradeoffs, mobile conversion optimization, or AI-powered features in the automotive space. After the candidate answers, give detailed, specific feedback. Start with your question only." }
+};
+
+const BADGES = [
+  { id:"first_day", icon:"⚡", name:"First step", earned: false },
+  { id:"week1", icon:"🔥", name:"Week 1 done", earned: false },
+  { id:"week2", icon:"📚", name:"Week 2 done", earned: false },
+  { id:"week3", icon:"🧠", name:"Week 3 done", earned: false },
+  { id:"full_sprint", icon:"🏆", name:"Sprint complete", earned: false },
+  { id:"practice_5", icon:"🎯", name:"5 interviews", earned: false },
+  { id:"prompt_copy", icon:"⚡", name:"First prompt", earned: false },
+  { id:"streak_7", icon:"🔥", name:"7-day streak", earned: false }
+];
+
+// ═══════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════
+function goTo(screenId) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(screenId).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  const navMap = { 'screen-home':'nav-home','screen-lessons':'nav-lessons','screen-prompts':'nav-prompts','screen-practice':'nav-practice','screen-progress':'nav-progress' };
+  if (navMap[screenId]) document.getElementById(navMap[screenId]).classList.add('active');
+  if (screenId === 'screen-progress') renderProgress();
+}
+
+// ═══════════════════════════════════════════
+// HOME SCREEN
+// ═══════════════════════════════════════════
+function initHome() {
+  const now = new Date();
+  document.getElementById('hero-date').textContent = now.toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric' });
+  const tipIdx = now.getDate() % TIPS.length;
+  const tip = TIPS[tipIdx];
+  document.getElementById('hero-tip').innerHTML = tip.tip;
+  document.getElementById('hero-detail').textContent = tip.detail;
+  document.getElementById('streak-num').textContent = state.streak;
+  document.getElementById('xp-num').textContent = state.xp;
+  const dayData = DAYS[Math.min(state.currentDay - 1, DAYS.length - 1)];
+  document.getElementById('sprint-progress-label').textContent = `Day ${state.currentDay} of 30`;
+  document.getElementById('ex-tag').textContent = dayData.tag;
+  document.getElementById('ex-title').textContent = dayData.title;
+  document.getElementById('ex-body').textContent = dayData.body;
+  document.getElementById('ex-time').innerHTML = `⏱ ${dayData.time}`;
+  const completeBtn = document.getElementById('complete-btn');
+  if (state.todayDone) {
+    completeBtn.textContent = '✓ Completed today!';
+    completeBtn.classList.remove('pending');
+    completeBtn.classList.add('done');
+  }
+  updateHomeSkills();
+}
+
+function updateHomeSkills() {
+  const done = state.daysDone.length;
+  const skills = state.skills;
+  const targets = { ai: Math.min(95, (skills.ai || 0) * 1.5), ux: Math.min(90, (skills.ux || 0) * 1.5), strategy: Math.min(88, (skills.strategy || 0) * 1.5), interview: Math.min(85, (skills.interview || 0) * 1.5) };
+  setTimeout(() => {
+    setBar('ph-ai', 'ph-ai-pct', Math.round(targets.ai));
+    setBar('ph-ux', 'ph-ux-pct', Math.round(targets.ux));
+    setBar('ph-strat', 'ph-strat-pct', Math.round(targets.strategy));
+    setBar('ph-int', 'ph-int-pct', Math.round(targets.interview));
+  }, 200);
+}
+
+function setBar(fillId, pctId, val) {
+  const el = document.getElementById(fillId);
+  const pct = document.getElementById(pctId);
+  if (el) el.style.width = val + '%';
+  if (pct) pct.textContent = val + '%';
+}
+
+function markComplete() {
+  if (state.todayDone) return;
+  state.todayDone = true;
+  const dayData = DAYS[Math.min(state.currentDay - 1, DAYS.length - 1)];
+  if (!state.daysDone.includes(state.currentDay)) {
+    state.daysDone.push(state.currentDay);
+    state.xp += 15;
+    state.streak += 1;
+    if (state.skills[dayData.skill] !== undefined) state.skills[dayData.skill] = Math.min(100, (state.skills[dayData.skill] || 0) + 12);
+    if (state.currentDay < 30) state.currentDay += 1;
+    checkBadges();
+    saveState();
+  }
+  const btn = document.getElementById('complete-btn');
+  btn.textContent = '✓ Completed today! +15 pts';
+  btn.classList.remove('pending');
+  btn.classList.add('done');
+  document.getElementById('streak-num').textContent = state.streak;
+  document.getElementById('xp-num').textContent = state.xp;
+  document.getElementById('sprint-progress-label').textContent = `Day ${state.currentDay} of 30`;
+  updateHomeSkills();
+}
+
+// ═══════════════════════════════════════════
+// LESSONS
+// ═══════════════════════════════════════════
+let currentWeek = 1;
+function showWeek(n, btn) {
+  currentWeek = n;
+  document.querySelectorAll('.week-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  renderLessons();
+}
+
+function renderLessons() {
+  const list = document.getElementById('lesson-list');
+  const days = DAYS.filter(d => d.week === currentWeek);
+  list.innerHTML = days.map(d => {
+    const isDone = state.daysDone.includes(d.day);
+    const isCurrent = d.day === state.currentDay;
+    const badgeClass = isDone ? 'day-done' : isCurrent ? 'day-today' : 'day-future';
+    const badgeContent = isDone ? '✓' : d.day;
+    const check = isDone ? '✓' : '';
+    return `<div class="lesson-card" onclick="openLesson(${d.day})">
+      <div class="lesson-day-badge ${badgeClass}">${badgeContent}</div>
+      <div class="lesson-meta">
+        <div class="lesson-title">${d.title}</div>
+        <div class="lesson-sub">${d.tag} · ${d.time}</div>
+      </div>
+      <div class="lesson-check" style="color:var(--teal)">${check}</div>
+    </div>`;
+  }).join('');
+}
+
+function openLesson(dayNum) {
+  const d = DAYS.find(x => x.day === dayNum);
+  if (!d) return;
+  const modal = `<div style="position:fixed;inset:0;z-index:500;background:rgba(0,0,0,0.85);display:flex;align-items:flex-end;padding-bottom:var(--safe-bot);" onclick="this.remove()">
+    <div style="background:var(--bg2);border-radius:20px 20px 0 0;width:100%;padding:24px 20px 30px;max-height:70vh;overflow-y:auto;" onclick="event.stopPropagation()">
+      <div style="width:40px;height:4px;background:var(--border2);border-radius:2px;margin:0 auto 20px;"></div>
+      <div class="tag tag-purple" style="margin-bottom:12px">Day ${d.day} · ${d.tag}</div>
+      <div style="font-size:18px;font-weight:700;color:var(--text);margin-bottom:10px;line-height:1.3">${d.title}</div>
+      <div style="font-size:13px;color:var(--text2);line-height:1.65;margin-bottom:20px">${d.body}</div>
+      <div style="font-size:12px;color:var(--text3);margin-bottom:20px">⏱ Estimated time: ${d.time}</div>
+      <button onclick="this.closest('div[style*=fixed]').remove();goTo('screen-practice')" style="width:100%;padding:14px;border-radius:12px;background:var(--accent);color:white;border:none;font-family:var(--font);font-size:14px;font-weight:700;cursor:pointer;margin-bottom:10px">Practice with AI ↗</button>
+      <button onclick="this.closest('div[style*=fixed]').remove()" style="width:100%;padding:13px;border-radius:12px;background:none;color:var(--text3);border:1px solid var(--border);font-family:var(--font);font-size:13px;cursor:pointer">Close</button>
+    </div>
+  </div>`;
+  document.body.insertAdjacentHTML('beforeend', modal);
+}
+
+// ═══════════════════════════════════════════
+// PROMPTS
+// ═══════════════════════════════════════════
+let currentCat = 'all';
+let searchVal = '';
+
+function renderPrompts() {
+  const list = document.getElementById('prompt-list');
+  let items = PROMPTS;
+  if (currentCat !== 'all') items = items.filter(p => p.cat === currentCat);
+  if (searchVal.length > 1) {
+    const q = searchVal.toLowerCase();
+    items = items.filter(p => p.title.toLowerCase().includes(q) || p.text.toLowerCase().includes(q) || p.tags.some(t => t.toLowerCase().includes(q)));
+  }
+  list.innerHTML = items.map(p => {
+    const tagHtml = p.tags.map(t => `<span class="tag tag-purple">${t}</span>`).join('');
+    const preview = p.text.substring(0, 80) + '...';
+    return `<div class="prompt-item">
+      <div class="prompt-header">
+        <div class="prompt-title">${p.title}</div>
+        <div class="copy-icon" onclick="copyPrompt(${p.id})">
+          <svg viewBox="0 0 24 24" fill="none" stroke="var(--accent2)" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+        </div>
+      </div>
+      <div class="prompt-preview" style="font-style:italic;color:var(--text3)">${p.when}</div>
+      <div class="prompt-preview" style="margin-top:5px">${preview}</div>
+      <div class="prompt-tags">${tagHtml}</div>
+    </div>`;
+  }).join('') || '<div style="padding:40px 20px;text-align:center;color:var(--text3);font-size:13px">No prompts found</div>';
+}
+
+function setCat(cat, btn) {
+  currentCat = cat;
+  document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('on'));
+  btn.classList.add('on');
+  renderPrompts();
+}
+
+function filterPrompts() {
+  searchVal = document.getElementById('search-input').value;
+  renderPrompts();
+}
+
+function copyPrompt(id) {
+  const p = PROMPTS.find(x => x.id === id);
+  if (!p) return;
+  navigator.clipboard.writeText(p.text).then(() => showToast()).catch(() => {
+    const ta = document.createElement('textarea');
+    ta.value = p.text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); document.execCommand('copy');
+    document.body.removeChild(ta); showToast();
+  });
+  state.xp += 2;
+  S.set('xp', state.xp);
+  const badges = S.get('badges', {});
+  if (!badges['prompt_copy']) { badges['prompt_copy'] = true; S.set('badges', badges); }
+}
+
+function showToast() {
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+// ═══════════════════════════════════════════
+// PRACTICE / CHAT
+// ═══════════════════════════════════════════
+let chatHistory = [];
+let chatMode = null;
+let isTyping = false;
+
+function startPractice(mode) {
+  chatMode = mode;
+  const m = PRACTICE_MODES[mode];
+  chatHistory = [{ role:"system", content: m.sys }];
+  document.getElementById('chat-title').textContent = m.title;
+  document.getElementById('practice-selector').style.display = 'none';
+  document.getElementById('chat-area').classList.add('active');
+  document.getElementById('chat-messages').innerHTML = '';
+  document.getElementById('chat-input').value = '';
+  sendAI();
+}
+
+function endChat() {
+  document.getElementById('chat-area').classList.remove('active');
+  document.getElementById('practice-selector').style.display = 'flex';
+  document.getElementById('practice-selector').style.flexDirection = 'column';
+  chatHistory = [];
+}
+
+function addMessage(role, text) {
+  const wrap = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = `msg ${role}`;
+  div.innerHTML = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+  wrap.appendChild(div);
+  setTimeout(() => { wrap.scrollTop = wrap.scrollHeight; }, 50);
+}
+
+function showTyping() {
+  const wrap = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = 'typing'; div.id = 'typing-indicator';
+  div.innerHTML = '<span></span><span></span><span></span>';
+  wrap.appendChild(div);
+  setTimeout(() => { wrap.scrollTop = wrap.scrollHeight; }, 50);
+}
+
+function hideTyping() {
+  const t = document.getElementById('typing-indicator');
+  if (t) t.remove();
+}
+
+async function sendAI() {
+  isTyping = true;
+  document.getElementById('send-btn').disabled = true;
+  showTyping();
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: chatHistory[0]?.content || '',
+        messages: chatHistory.filter(m => m.role !== 'system')
+      })
+    });
+    const data = await res.json();
+    hideTyping();
+    const text = data.content?.[0]?.text || "I'm ready to practice with you. What would you like to work on?";
+    chatHistory.push({ role: 'assistant', content: text });
+    addMessage('ai', text);
+  } catch(e) {
+    hideTyping();
+    const fallback = "I'm your AI interview coach. Let's practice! Tell me about a recent product decision you made at Carfax — I'll use it to ask you a tailored interview question.";
+    chatHistory.push({ role: 'assistant', content: fallback });
+    addMessage('ai', fallback);
+  }
+  isTyping = false;
+  document.getElementById('send-btn').disabled = false;
+}
+
+async function sendMessage() {
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (!text || isTyping) return;
+  input.value = '';
+  input.style.height = 'auto';
+  chatHistory.push({ role: 'user', content: text });
+  addMessage('user', text);
+  state.xp += 5;
+  state.practiceSessions += 1;
+  saveState();
+  if (state.practiceSessions === 1) checkBadges();
+  await sendAI();
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 100) + 'px';
+}
+
+// ═══════════════════════════════════════════
+// PROGRESS
+// ═══════════════════════════════════════════
+function renderProgress() {
+  document.getElementById('prog-streak').textContent = state.streak;
+  document.getElementById('prog-xp').textContent = state.xp;
+  document.getElementById('prog-days').textContent = state.daysDone.length;
+  document.getElementById('prog-practice').textContent = state.practiceSessions;
+  const done = state.daysDone.length;
+  setTimeout(() => {
+    const s = state.skills;
+    setSkillBar('sk-ai', 'sk-ai-pct', Math.min(100, Math.round((s.ai || 0) * 1.5)));
+    setSkillBar('sk-ux', 'sk-ux-pct', Math.min(100, Math.round((s.ux || 0) * 1.5)));
+    setSkillBar('sk-strat', 'sk-strat-pct', Math.min(100, Math.round((s.strategy || 0) * 1.5)));
+    setSkillBar('sk-data', 'sk-data-pct', Math.min(100, Math.round((s.data || 0) * 1.5)));
+    setSkillBar('sk-int', 'sk-int-pct', Math.min(100, Math.round((s.interview || 0) * 1.5)));
+  }, 100);
+  renderBadges();
+}
+
+function setSkillBar(fillId, pctId, val) {
+  const el = document.getElementById(fillId);
+  const pct = document.getElementById(pctId);
+  if (el) el.style.width = val + '%';
+  if (pct) pct.textContent = val + '%';
+}
+
+function checkBadges() {
+  const badges = S.get('badges', {});
+  if (state.daysDone.length >= 1) badges['first_day'] = true;
+  if (DAYS.filter(d => d.week === 1).every(d => state.daysDone.includes(d.day))) badges['week1'] = true;
+  if (DAYS.filter(d => d.week === 2).every(d => state.daysDone.includes(d.day))) badges['week2'] = true;
+  if (DAYS.filter(d => d.week === 3).every(d => state.daysDone.includes(d.day))) badges['week3'] = true;
+  if (state.daysDone.length >= 30) badges['full_sprint'] = true;
+  if (state.practiceSessions >= 5) badges['practice_5'] = true;
+  if (state.streak >= 7) badges['streak_7'] = true;
+  S.set('badges', badges);
+}
+
+function renderBadges() {
+  const badges = S.get('badges', {});
+  const grid = document.getElementById('badge-grid');
+  grid.innerHTML = BADGES.map(b => {
+    const earned = badges[b.id];
+    return `<div class="badge ${earned ? 'earned' : ''}">
+      <div class="badge-icon">${b.icon}</div>
+      <div class="badge-name">${b.name}</div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════
+// STREAK CHECK
+// ═══════════════════════════════════════════
+function checkStreak() {
+  const today = new Date().toDateString();
+  const last = state.lastVisit;
+  if (last && last !== today) {
+    const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
+    if (last !== yesterday.toDateString()) {
+      state.streak = 0;
+      state.todayDone = false;
+    } else {
+      state.todayDone = false;
+    }
+  }
+  state.lastVisit = today;
+  saveState();
+}
+
+// ═══════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════
+checkStreak();
+initHome();
+renderLessons();
+renderPrompts();
+renderBadges();
+</script>
+</body>
+</html>
